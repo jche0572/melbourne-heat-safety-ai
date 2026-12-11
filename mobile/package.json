@@ -6,7 +6,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:demo": "EXPO_PUBLIC_DEMO_MODE=true EXPO_PUBLIC_API_BASE_URL=https://soladapt-demo.local EXPO_BASE_URL=/melbourne-heat-safety-ai expo export --platform web --output-dir dist-demo"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

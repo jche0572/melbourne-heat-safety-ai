@@ -42,3 +42,4 @@ shadeadapt-main.tar.gz
 **/build/
 **/dist/
 **/.expo/
+mobile/dist-demo/

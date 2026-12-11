@@ -20,7 +20,7 @@ when `EXPO_PUBLIC_DEMO_MODE=true`.
 | Drinking fountains | `data/drinking_fountains_prepared.csv`, bundled |
 | Service-area check (PostGIS) | `data/municipal_boundary.geojson`, point-in-polygon in the browser |
 | Walking routes (Google Routes) | OpenStreetMap foot routing, straight-line estimate as fallback |
-| Google Maps on web | Leaflet + OpenStreetMap/CARTO tiles (no API key) |
+| Google Maps on web | Leaflet + OpenStreetMap tiles (no API key) |
 | Thermal model (Flask) | The same Experiment 5 random forest, exported to `thermalModel.json` and run in the browser |
 | Activity recommendation | The same `server/utils/activityForecast.js` rules and deterministic recommendation text; no Gemini or RAG retrieval |
 | Place search | A short list of City of Melbourne places |

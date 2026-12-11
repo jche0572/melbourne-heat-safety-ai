@@ -81,6 +81,26 @@ function melbourneDateOf(timestamp) {
   }).format(new Date(timestamp));
 }
 
+// 公开数据接口偶尔超时：每次最多等 8 秒，失败后再试两次
+async function fetchJsonWithRetry(url, attempts = 3, timeoutMs = 8000) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetchOriginal(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError;
+}
+
 /* ---------------------------------------------------------
    服务范围：点是否在墨尔本市边界内（射线法）
 --------------------------------------------------------- */
@@ -298,9 +318,7 @@ const handlers = {
       `&where=${encodeURIComponent(`within_distance(geo_point_2d, ${geomPoint}, 500m)`)}` +
       `&order_by=${encodeURIComponent(`distance(geo_point_2d, ${geomPoint})`)}`;
     try {
-      const response = await fetchOriginal(url);
-      if (!response.ok) throw new Error("open data unavailable");
-      const data = await response.json();
+      const data = await fetchJsonWithRetry(url);
       const shadeAreas = (data.results ?? [])
         .map((row, index) => {
           const lat = row.geo_point_2d?.lat;
@@ -336,10 +354,9 @@ const handlers = {
         "https://routing.openstreetmap.de/routed-foot/route/v1/foot/" +
         `${origin.lng},${origin.lat};${dest.lng},${dest.lat}` +
         "?overview=full&geometries=polyline";
-      const response = await fetchOriginal(url);
-      const data = await response.json();
+      const data = await fetchJsonWithRetry(url, 2, 8000);
       const route = data?.routes?.[0];
-      if (!response.ok || !route?.geometry) throw new Error("no route");
+      if (!route?.geometry) throw new Error("no route");
       // 按约 1.25 m/s 的老年人步行速度估算时长
       const durationSeconds = Math.round(route.distance / 1.25);
       return jsonResponse({
